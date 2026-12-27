@@ -164,8 +164,6 @@
 \captionsetup{
   font=small,
   skip=\spaceunit,
-  labelsep=colon,
-  figurename=\textbf{Figure},
-  tablename=\textbf{Table},
+  labelfont=bf,
   singlelinecheck=off,
 }
