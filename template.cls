@@ -118,7 +118,7 @@
 
 % Last line of the box: paper URL on the left, logos on the right.
 \newcommand{\titleboxfooter}{%
-  \par\vskip8pt\noindent
+  \par\vskip14pt\noindent
   \if\relax\the\paperurl\relax\else
     \href{\the\paperurl}{\color{themecolor}\fontsize{8}{10}\selectfont\itshape\the\paperurl}\fi
   \hfill
