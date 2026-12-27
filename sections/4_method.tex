@@ -1,2 +1,38 @@
 \section{Method}
 \label{sec:method}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+We first describe the \emph{lorem objective} (\cref{sec:method:objective}), then the \emph{ipsum procedure} (\cref{sec:method:procedure}).
+
+\subsection{Lorem Objective}
+\label{sec:method:objective}
+
+Let $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{N}$ dolor sit amet, and let $f_{\bm{\theta}}$ consectetur adipiscing elit.
+We minimize
+\begin{equation}
+  \mathcal{L}(\bm{\theta})
+  = \frac{1}{N} \sum_{i=1}^{N} \ell\bigl(f_{\bm{\theta}}(x_i), y_i\bigr)
+  + \lambda \lVert \bm{\theta} \rVert_2^2,
+  \label{eq:objective}
+\end{equation}
+where $\ell$ is \emph{sed do eiusmod} and $\lambda > 0$ tempor incididunt ut labore.
+
+\subsection{Ipsum Procedure}
+\label{sec:method:procedure}
+
+Ut enim ad minim veniam, \cref{alg:method} quis nostrud exercitation ullamco laboris.
+Crucially, \emph{only} the parameters $\bm{\theta}$ duis aute irure dolor in reprehenderit.
+
+\begin{algorithm}[t]
+  \caption{\methodname}
+  \label{alg:method}
+  \begin{algorithmic}[1]
+    \Require Dataset $\mathcal{D}$, step size $\eta$, number of steps $T$
+    \State Initialize $\bm{\theta}_0$
+    \For{$t = 1, \dots, T$}
+      \State Sample a batch $\mathcal{B} \subset \mathcal{D}$
+      \State $\bm{\theta}_t \gets \bm{\theta}_{t-1} - \eta \nabla \mathcal{L}(\bm{\theta}_{t-1}; \mathcal{B})$
+    \EndFor
+    \State \Return $\bm{\theta}_T$
+  \end{algorithmic}
+\end{algorithm}

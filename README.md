@@ -1,6 +1,6 @@
-# KAIST AI Technical Report Template
+# My Overleaf Template
 
-A LaTeX template for KAIST AI technical reports on arXiv.
+A LaTeX template for technical reports on arXiv.
 
 ## Usage
 1. Upload this repository to Overleaf (or clone it locally).
@@ -11,16 +11,17 @@ Title block commands:
 
 | Command | Shown at |
 |---|---|
-| `\title{...}` | Title, and header of later pages |
+| `\title{...}` | Title box |
 | `\author[1,*]{...}`, `\affil[1]{...}` | Authors and affiliations ([authblk](https://ctan.org/pkg/authblk)) |
 | `\correspondingauthor{...}` | First page, bottom left |
 | `\reportnumber{...}` | First page, bottom right |
-| `\paperurl{...}` | First page, top right |
+| `\paperurl{...}` | Title box, bottom left |
+| `\logos{\logo{<height>}{<file>} ...}` | Title box, bottom right |
 
 ## Files
 | File | Role |
 |---|---|
-| `kaist-ai.cls` | Theme: fonts, layout, header/footer, title and section style |
+| `template.cls` | Theme: fonts, layout, header/footer, title and section style |
 | `paper.tex` | Portable preamble (packages), title block, section list |
 | `macro.tex` | Custom macros |
 | `sections/` | Content |
@@ -37,9 +38,9 @@ Notes:
 - `natbib` is not in the portable block because conference styles load it themselves.
 - ICML ships `algorithmic`, which conflicts with `algpseudocode`; remove the `algorithmic` line.
 - ICML is two-column: use `figure*` / `table*` for wide floats.
-- `\correspondingauthor`, `\reportnumber`, `\paperurl` and `\email` exist only in this class.
+- `\correspondingauthor`, `\reportnumber`, `\paperurl`, `\logos` and `\email` exist only in this class.
 
 ## License
-`kaist-ai.cls` is derived from the UC Berkeley RAIL tech report template, itself based on the
+`template.cls` is derived from the UC Berkeley RAIL tech report template, itself based on the
 Google DeepMind tech report template, and is released under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
