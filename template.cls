@@ -36,6 +36,7 @@
   headheight=2\spaceunit, headsep=2\spaceunit, footskip=5\spaceunit]{geometry} % Page size and margins
 \RequirePackage{enumitem}                       % List spacing
 \RequirePackage{fancyhdr}                       % Headers and footers
+\RequirePackage[bottom]{footmisc}               % Footnotes at the bottom of short pages
 \RequirePackage[explicit]{titlesec}             % Section heading styles
 \RequirePackage{caption}                        % Caption styling
 \RequirePackage{tcolorbox}                      % Title and abstract box
@@ -74,7 +75,18 @@
 % Links below the abstract, on one line: \links{\link{<name>}{<url>} ...}
 % Write # and % in a URL as \# and \%.
 \newtoks\links
-\newcommand{\link}[2]{\href{#2}{\textbf{#1}}\hspace{2\spaceunit}\ignorespaces}
+\newcommand{\link}[2]{\href{#2}{\textbf{#1\icon{arrow_outward}}}\hspace{2\spaceunit}\ignorespaces}
+% Google Material Symbols (Apache License 2.0), drawn in the text color and size.
+% To add one, copy the path of its 20px, weight 700 SVG from fonts.google.com/icons.
+\usetikzlibrary{svg.path}
+\newcommand{\defineicon}[2]{\@namedef{icon@#1}{#2}}
+\newcommand{\icon}[1]{%
+  \tikz[baseline=0.2em, x=1em, y=1em]{%
+    \useasboundingbox (0,0) rectangle (1,1);
+    \pgfmathsetmacro\icon@scale{1em/960}%
+    \edef\icon@draw{\noexpand\fill[xscale=\icon@scale, yscale=-\icon@scale]
+      svg {\@nameuse{icon@#1}};}\icon@draw}}
+\defineicon{arrow_outward}{m253-207-84-84 382-382H227v-118h526v526H635v-324L253-207Z}
 % Logos at the bottom right of the title box: \logos{\logo{<height>}{<file>} ...}
 \newtoks\logos
 \logos{\logo{10pt}{assets/logo}}
@@ -87,11 +99,14 @@
 
 %% Authors
 \setcounter{Maxaffil}{0}
-\setlength{\affilsep}{0.2em}
+\setlength{\affilsep}{\spaceunit}
 \renewcommand\Authfont{\normalfont\bfseries\fontsize{10}{13}\selectfont}
-\renewcommand\Affilfont{\normalfont\fontsize{9}{13}\selectfont}
+\renewcommand\Affilfont{\normalfont\fontsize{8}{11}\selectfont}
 \renewcommand\AB@affilsepx{, \protect\Affilfont}
 \renewcommand\Authands{ and }
+% Keep each name on one line.
+\NewCommandCopy\AB@origauthor\author
+\renewcommand{\author}[2][]{\AB@origauthor[#1]{\mbox{#2}}}
 
 %% Header and footer
 \newcommand{\footerfont}{\normalcolor\normalfont\fontsize{8}{10}\selectfont}
@@ -106,7 +121,12 @@
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 
-\renewcommand\footnoterule{\kern2\spaceunit\hrule width 2in\kern\spaceunit}
+% Footnotes: two units above the rule, one below.
+\setlength{\skip\footins}{3\spaceunit}
+\renewcommand\footnoterule{%
+  \kern-\dimexpr\spaceunit+0.5pt\relax
+  \hrule width \columnwidth height 0.5pt
+  \kern\spaceunit}
 
 %% Title and abstract
 % One borderless box holds everything: \maketitle only prepares the page, and the
@@ -123,6 +143,13 @@
   \thispagestyle{firststyle}%
   \global\@topnum\z@ % keep floats from going above the title (as in article.cls)
   \global\titlependingtrue
+  % Author notes: a footnote without a number.
+  \expandafter\ifx\expandafter\relax\the\correspondingauthor\relax\else
+    \begingroup
+      \let\@thefnmark\@empty
+      \renewcommand\@makefntext[1]{\noindent##1}%
+      \@footnotetext{\the\correspondingauthor}%
+    \endgroup\fi
 }
 \AtEndDocument{\iftitlepending
   \ClassWarningNoLine{template}{Title not printed: add an abstract after \string\maketitle}\fi}
@@ -132,9 +159,6 @@
   {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
   \blockgap{2}%
   {\raggedright\@author\par}%
-  \expandafter\ifx\expandafter\relax\the\correspondingauthor\relax\else
-    \vskip\dimexpr\affilsep-\parskip\relax % same gap as between authors and affiliations
-    {\raggedright\Affilfont\the\correspondingauthor\par}\fi
   \blockgap{3}%
 }
 

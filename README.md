@@ -13,7 +13,7 @@ Title block commands:
 |---|---|
 | `\title{...}` | Title box |
 | `\author[1,*]{...}`, `\affil[1]{...}` | Authors and affiliations ([authblk](https://ctan.org/pkg/authblk)) |
-| `\correspondingauthor{...}` | Title box, below the affiliations |
+| `\correspondingauthor{...}` | First page, footnote |
 | `\reportnumber{...}` | First page, bottom right |
 | `\links{\link{<name>}{<url>} ...}` | Title box, below the abstract |
 | `\logos{\logo{<height>}{<file>} ...}` | Title box, bottom right |
@@ -44,3 +44,5 @@ Notes:
 `template.cls` is derived from the UC Berkeley RAIL tech report template, itself based on the
 Google DeepMind tech report template, and is released under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Icons are from Google [Material Symbols](https://fonts.google.com/icons), under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
