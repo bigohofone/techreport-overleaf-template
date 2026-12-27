@@ -5,37 +5,15 @@
 
 \newcommand{\eg}{\textit{e.g.},\ }
 \newcommand{\ie}{\textit{i.e.},\ }
-\newcommand{\etal}{{et~al.}\ }
 
-% Google Material colors: 50 (background), 500 (plots), 700 (text).
+% Google Material colors: 50 (background), 500 (plots), 700 (text), e.g., Red500.
 \providecolor{themecolor}{HTML}{303F9F} % Same as template.cls, for other templates
-\definecolor{Red50}{HTML}{FFEBEE}
-\definecolor{Red500}{HTML}{F44336}
-\definecolor{Red700}{HTML}{D32F2F}
-\definecolor{Pink50}{HTML}{FCE4EC}
-\definecolor{Pink500}{HTML}{E91E63}
-\definecolor{Pink700}{HTML}{C2185B}
-\definecolor{Purple50}{HTML}{F3E5F5}
-\definecolor{Purple500}{HTML}{9C27B0}
-\definecolor{Purple700}{HTML}{7B1FA2}
-\definecolor{Indigo50}{HTML}{E8EAF6}
-\definecolor{Indigo500}{HTML}{3F51B5}
-\definecolor{Indigo700}{HTML}{303F9F}
-\definecolor{Blue50}{HTML}{E3F2FD}
-\definecolor{Blue500}{HTML}{2196F3}
-\definecolor{Blue700}{HTML}{1976D2}
-\definecolor{Teal50}{HTML}{E0F2F1}
-\definecolor{Teal500}{HTML}{009688}
-\definecolor{Teal700}{HTML}{00796B}
-\definecolor{Green50}{HTML}{E8F5E9}
-\definecolor{Green500}{HTML}{4CAF50}
-\definecolor{Green700}{HTML}{388E3C}
-\definecolor{Amber50}{HTML}{FFF8E1}
-\definecolor{Amber500}{HTML}{FFC107}
-\definecolor{Amber700}{HTML}{FFA000}
-\definecolor{Orange50}{HTML}{FFF3E0}
-\definecolor{Orange500}{HTML}{FF9800}
-\definecolor{Orange700}{HTML}{F57C00}
-\definecolor{Grey50}{HTML}{FAFAFA}
-\definecolor{Grey500}{HTML}{9E9E9E}
-\definecolor{Grey700}{HTML}{616161}
+\definecolorset{HTML}{}{50}{%
+  Red,FFEBEE;Pink,FCE4EC;Purple,F3E5F5;Indigo,E8EAF6;Blue,E3F2FD;%
+  Teal,E0F2F1;Green,E8F5E9;Amber,FFF8E1;Orange,FFF3E0;Grey,FAFAFA}
+\definecolorset{HTML}{}{500}{%
+  Red,F44336;Pink,E91E63;Purple,9C27B0;Indigo,3F51B5;Blue,2196F3;%
+  Teal,009688;Green,4CAF50;Amber,FFC107;Orange,FF9800;Grey,9E9E9E}
+\definecolorset{HTML}{}{700}{%
+  Red,D32F2F;Pink,C2185B;Purple,7B1FA2;Indigo,303F9F;Blue,1976D2;%
+  Teal,00796B;Green,388E3C;Amber,FFA000;Orange,F57C00;Grey,616161}

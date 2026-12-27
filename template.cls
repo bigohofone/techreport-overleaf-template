@@ -8,7 +8,7 @@
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{template}
-\RequirePackage{fix-cm} % Scalable Computer Modern math fonts (avoids size substitution warnings)
+\RequirePackage{fix-cm} % Scalable math fonts (avoids size substitution warnings)
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 \ProcessOptions
 \LoadClass{article}
@@ -32,10 +32,9 @@
 %   10 / 12 = page margins, horizontal / vertical
 \newlength{\spaceunit}
 \setlength{\spaceunit}{6pt}
-\RequirePackage[a4paper, hmargin=10\spaceunit, vmargin=12\spaceunit,
-  headheight=2\spaceunit, headsep=2\spaceunit, footskip=5\spaceunit]{geometry} % Page size and margins
+\RequirePackage[a4paper, hmargin=10\spaceunit, vmargin=12\spaceunit, footskip=5\spaceunit]{geometry}
 \RequirePackage{enumitem}                       % List spacing
-\RequirePackage{fancyhdr}                       % Headers and footers
+\RequirePackage{fancyhdr}                       % Page number
 \RequirePackage[bottom]{footmisc}               % Footnotes at the bottom of short pages
 \RequirePackage[explicit]{titlesec}             % Section heading styles
 \RequirePackage{caption}                        % Caption styling
@@ -69,33 +68,28 @@
 \setlength{\textfloatsep}{3\spaceunit}
 \setlength{\intextsep}{2\spaceunit}
 
+%% Title block commands
 \newcommand{\email}[1]{\href{mailto:#1}{#1}}
 \newtoks\correspondingauthor
-\newtoks\reportnumber
-% Links below the abstract, on one line: \links{\link{<name>}{<url>} ...}
-% Write # and % in a URL as \# and \%.
-\newtoks\links
+\newtoks\links % \links{\link{<name>}{<url>} ...}; write # and % in a URL as \# and \%
+\newtoks\logos % \logos{\logo{<height>}{<file>} ...}
+\newcommand{\ifnotempty}[2]{\expandafter\ifx\expandafter\relax\the#1\relax\else#2\fi}
+% Each link and logo adds the gap to the next one; \unskip removes the last gap.
 \newcommand{\link}[2]{\href{#2}{\textbf{#1\icon{arrow_outward}}}\hspace{2\spaceunit}\ignorespaces}
+% Centered on the text line; multiply blending hides white logo backgrounds.
+\newcommand{\logo}[2]{%
+  \tikz[baseline={([yshift=-3pt]logo.center)}, blend mode=multiply]
+    \node[inner sep=0pt, outer sep=0pt] (logo) {\includegraphics[height=#1]{#2}};%
+  \hspace{2\spaceunit}\ignorespaces}
 % Google Material Symbols (Apache License 2.0), drawn in the text color and size.
 % To add one, copy the path of its 20px, weight 700 SVG from fonts.google.com/icons.
 \usetikzlibrary{svg.path}
 \newcommand{\defineicon}[2]{\@namedef{icon@#1}{#2}}
 \newcommand{\icon}[1]{%
-  \tikz[baseline=0.2em, x=1em, y=1em]{%
-    \useasboundingbox (0,0) rectangle (1,1);
-    \pgfmathsetmacro\icon@scale{1em/960}%
-    \edef\icon@draw{\noexpand\fill[xscale=\icon@scale, yscale=-\icon@scale]
-      svg {\@nameuse{icon@#1}};}\icon@draw}}
+  \tikz[baseline=0.2em]{%
+    \useasboundingbox (0,0) rectangle (1em,1em);
+    \expanded{\noexpand\fill[xscale=1em/960, yscale=-1em/960] svg {\@nameuse{icon@#1}};}}}
 \defineicon{arrow_outward}{m253-207-84-84 382-382H227v-118h526v526H635v-324L253-207Z}
-% Logos at the bottom right of the title box: \logos{\logo{<height>}{<file>} ...}
-\newtoks\logos
-\logos{\logo{10pt}{assets/logo}}
-% Centered on the text line; multiply blending hides white logo backgrounds.
-% Each logo adds the gap to the next one; \titleboxfooter removes the last gap.
-\newcommand{\logo}[2]{%
-  \tikz[baseline={([yshift=-3pt]logo.center)}, blend mode=multiply]
-    \node[inner sep=0pt, outer sep=0pt] (logo) {\includegraphics[height=#1]{#2}};%
-  \hspace{2\spaceunit}\ignorespaces}
 
 %% Authors
 \setcounter{Maxaffil}{0}
@@ -108,20 +102,12 @@
 \NewCommandCopy\AB@origauthor\author
 \renewcommand{\author}[2][]{\AB@origauthor[#1]{\mbox{#2}}}
 
-%% Header and footer
-\newcommand{\footerfont}{\normalcolor\normalfont\fontsize{8}{10}\selectfont}
-
-\fancypagestyle{firststyle}{%
-  \fancyhf{}%
-  \fancyfoot[R]{\footerfont\bfseries\the\reportnumber}%
-}
+%% Page number (from page 2) and footnotes
 \pagestyle{fancy}
 \fancyhf{}
-\fancyfoot[R]{\footerfont\thepage}
+\fancyfoot[R]{\normalfont\fontsize{8}{10}\selectfont\thepage}
 \renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-% Footnotes: two units above the rule, one below.
+% Two units above the footnote rule, one below.
 \setlength{\skip\footins}{3\spaceunit}
 \renewcommand\footnoterule{%
   \kern-\dimexpr\spaceunit+0.5pt\relax
@@ -129,58 +115,45 @@
   \kern\spaceunit}
 
 %% Title and abstract
-% One borderless box holds everything: \maketitle only prepares the page, and the
-% abstract environment draws the box, so a paper needs both.
-% Translucent mid-gray with some theme color shows on both white and black pages.
+% One box holds everything: \maketitle only prepares the page, and the abstract
+% environment draws the box, so a paper needs both.
 \tcbset{titlebox/.style={
-  enhanced, frame hidden, boxrule=0pt, sharp corners, colback=themecolor!80!gray, opacityback=0.08,
+  enhanced, frame hidden, boxrule=0pt, sharp corners,
+  colback=themecolor!80!gray, opacityback=0.08, % translucent: works on white and black pages
   coltext=., % keep the text color of the page (tcolorbox defaults to black)
   parbox=false, boxsep=0pt, left=3\spaceunit, right=3\spaceunit, top=3\spaceunit, bottom=3\spaceunit,
-  before={\par\noindent},
-  after={\par}}}
+  before={\par\noindent}, after={\par}}}
 \newif\iftitlepending
 \renewcommand{\maketitle}{%
-  \thispagestyle{firststyle}%
+  \thispagestyle{empty}%
   \global\@topnum\z@ % keep floats from going above the title (as in article.cls)
   \global\titlependingtrue
-  % Author notes: a footnote without a number.
-  \expandafter\ifx\expandafter\relax\the\correspondingauthor\relax\else
+  \ifnotempty\correspondingauthor{% a footnote without a number
     \begingroup
       \let\@thefnmark\@empty
       \renewcommand\@makefntext[1]{\noindent##1}%
       \@footnotetext{\the\correspondingauthor}%
-    \endgroup\fi
-}
+    \endgroup}}
 \AtEndDocument{\iftitlepending
   \ClassWarningNoLine{template}{Title not printed: add an abstract after \string\maketitle}\fi}
 % Gap of #1 units before the next paragraph, counting the \parskip it adds.
 \newcommand{\blockgap}[1]{\par\nointerlineskip\vskip\dimexpr#1\spaceunit-\parskip\relax}
-\newcommand{\titleblock}{%
-  {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
-  \blockgap{2}%
-  {\raggedright\@author\par}%
-  \blockgap{3}%
-}
-
-% End of the box: links, then logos on the right.
-\newcommand{\titleboxfooter}{%
-  \expandafter\ifx\expandafter\relax\the\links\relax\else
-    \blockgap{3}{\raggedright\the\links\unskip\par}\fi
-  \blockgap{3}\noindent\hfill
-  \the\logos\unskip\par
-}
 \renewenvironment{abstract}
   {\begin{tcolorbox}[titlebox]%
-    \iftitlepending\titleblock\global\titlependingfalse\fi
+    {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
+    \blockgap{2}{\raggedright\@author\par}\blockgap{3}%
+    \global\titlependingfalse
     \linespread{1.1}\selectfont\ignorespaces}
-  {\titleboxfooter\end{tcolorbox}}
+  {\ifnotempty\links{\blockgap{3}{\raggedright\the\links\unskip\par}}%
+    \ifnotempty\logos{\blockgap{3}\noindent\hfill\the\logos\unskip\par}%
+    \end{tcolorbox}}
 
 %% Sections
 \newcommand{\headingfont}[2]{\sffamily\bfseries\fontsize{#1}{#2}\selectfont}
 \titleformat{\section}{\headingfont{14}{17}}{\thesection.}{0.5em}{#1}
 \titleformat{name=\section,numberless}{\headingfont{14}{17}}{}{0em}{#1}
 \titleformat{\subsection}{\headingfont{12}{14.5}}{\thesubsection.}{0.5em}{#1}
-\titleformat{\subsubsection}{\headingfont{10}{12}\itshape}{\thesubsubsection.}{0.5em}{#1}
+\titleformat{\subsubsection}{\headingfont{10}{12}}{\thesubsubsection.}{0.5em}{#1}
 % \parskip adds one more unit before and after each heading.
 \titlespacing*{\section}{0pt}{2\spaceunit}{0pt}
 \titlespacing*{\subsection}{0pt}{\spaceunit}{0pt}

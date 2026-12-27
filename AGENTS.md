@@ -5,7 +5,7 @@ Content written here should compile there after copying `sections/`, `paper.bib`
 `macro.tex` and the portable preamble block of `paper.tex`.
 
 ## Where things go
-- `template.cls`: theme only (fonts, page layout, header/footer, title and section style, natbib).
+- `template.cls`: theme only (fonts, page layout, page number, title and section style, natbib).
   Do not add packages or macros here that the content depends on.
 - `paper.tex`, portable preamble block: every package the content needs.
   Add new packages there, with a short comment on the right.
@@ -14,7 +14,7 @@ Content written here should compile there after copying `sections/`, `paper.bib`
 
 ## Writing content
 - Use only standard LaTeX and packages from the portable preamble.
-- Do not use class-only commands (`\correspondingauthor`, `\reportnumber`, `\links`, `\logos`, `\email`)
+- Do not use class-only commands (`\correspondingauthor`, `\links`, `\logos`, `\email`)
   outside the title block of `paper.tex`.
 - Cite with `\citet` / `\citep`; reference with `\cref` / `\Cref`.
 - Size figures and tables with `\linewidth`, not `\textwidth` (ICML is two-column).

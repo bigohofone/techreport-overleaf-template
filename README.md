@@ -14,14 +14,13 @@ Title block commands:
 | `\title{...}` | Title box |
 | `\author[1,*]{...}`, `\affil[1]{...}` | Authors and affiliations ([authblk](https://ctan.org/pkg/authblk)) |
 | `\correspondingauthor{...}` | First page, footnote |
-| `\reportnumber{...}` | First page, bottom right |
 | `\links{\link{<name>}{<url>} ...}` | Title box, below the abstract |
 | `\logos{\logo{<height>}{<file>} ...}` | Title box, bottom right |
 
 ## Files
 | File | Role |
 |---|---|
-| `template.cls` | Theme: fonts, layout, header/footer, title and section style |
+| `template.cls` | Theme: fonts, layout, page number, title and section style |
 | `paper.tex` | Portable preamble (packages), title block, section list |
 | `macro.tex` | Custom macros |
 | `sections/` | Content |
@@ -38,7 +37,7 @@ Notes:
 - `natbib` is not in the portable block because conference styles load it themselves.
 - ICML ships `algorithmic`, which conflicts with `algpseudocode`; remove the `algorithmic` line.
 - ICML is two-column: use `figure*` / `table*` for wide floats.
-- `\correspondingauthor`, `\reportnumber`, `\links`, `\logos` and `\email` exist only in this class.
+- `\correspondingauthor`, `\links`, `\logos` and `\email` exist only in this class.
 
 ## License
 `template.cls` is derived from the UC Berkeley RAIL tech report template, itself based on the
