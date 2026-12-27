@@ -1,4 +1,4 @@
-# My Overleaf Template
+# Tech Report Overleaf Template
 
 A LaTeX template for technical reports on arXiv.
 
