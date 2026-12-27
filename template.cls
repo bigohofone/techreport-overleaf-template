@@ -25,8 +25,15 @@
 \RequirePackage[tracking=smallcaps,patch=none]{microtype} % Finer spacing and justification
 \RequirePackage[table]{xcolor}                  % Theme colors (same options as paper.tex to avoid a clash)
 \RequirePackage{graphicx}                       % Logo in the title box
-\RequirePackage[left=2.2cm, right=2.2cm, top=3cm, bottom=3cm,
-  headheight=40pt, headsep=20pt, a4paper]{geometry} % Page size and margins
+% All spacing is a multiple of one unit:
+%   1 = within a block (paragraphs, lists, below headings, captions)
+%   2 = between related items (title/authors, logos, equations, figures, subsections)
+%   3 = between blocks (sections, floats/text, box padding and its parts)
+%   10 / 12 = page margins, horizontal / vertical
+\newlength{\spaceunit}
+\setlength{\spaceunit}{6pt}
+\RequirePackage[a4paper, hmargin=10\spaceunit, vmargin=12\spaceunit,
+  headheight=2\spaceunit, headsep=2\spaceunit, footskip=5\spaceunit]{geometry} % Page size and margins
 \RequirePackage{enumitem}                       % List spacing
 \RequirePackage{fancyhdr}                       % Headers and footers
 \RequirePackage[explicit]{titlesec}             % Section heading styles
@@ -50,9 +57,15 @@
 \AtBeginDocument{\providecommand{\href}[2]{#2}}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.5pt}
-\setlist[itemize]{noitemsep}
-\setlist[enumerate]{noitemsep}
+\setlength{\parskip}{\spaceunit}
+\setlist{noitemsep, topsep=0pt, partopsep=0pt} % \parskip already adds one unit
+\g@addto@macro\normalsize{%
+  \setlength{\abovedisplayskip}{2\spaceunit}\setlength{\abovedisplayshortskip}{2\spaceunit}%
+  \setlength{\belowdisplayskip}{2\spaceunit}\setlength{\belowdisplayshortskip}{2\spaceunit}}
+\normalsize
+\setlength{\floatsep}{2\spaceunit}
+\setlength{\textfloatsep}{3\spaceunit}
+\setlength{\intextsep}{2\spaceunit}
 
 \newcommand{\email}[1]{\href{mailto:#1}{\texttt{#1}}}
 \newtoks\correspondingauthor
@@ -62,9 +75,11 @@
 \newtoks\logos
 \logos{\logo{10pt}{assets/logo}}
 % Centered on the text line; multiply blending hides white logo backgrounds.
+% Each logo adds the gap to the next one; \titleboxfooter removes the last gap.
 \newcommand{\logo}[2]{%
   \tikz[baseline={([yshift=-3pt]logo.center)}, blend mode=multiply]
-    \node[inner sep=0pt, outer sep=0pt] (logo) {\includegraphics[height=#1]{#2}};}
+    \node[inner sep=0pt, outer sep=0pt] (logo) {\includegraphics[height=#1]{#2}};%
+  \hspace{2\spaceunit}\ignorespaces}
 
 %% Authors
 \setcounter{Maxaffil}{0}
@@ -89,7 +104,7 @@
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 
-\renewcommand\footnoterule{\kern 15pt\hrule width 2in\kern 2.6pt\vspace{4pt}}
+\renewcommand\footnoterule{\kern2\spaceunit\hrule width 2in\kern\spaceunit}
 
 %% Title and abstract
 % One borderless box holds everything: \maketitle only prepares the page, and the
@@ -98,8 +113,8 @@
 \tcbset{titlebox/.style={
   enhanced, frame hidden, boxrule=0pt, sharp corners, colback=themecolor!80!gray, opacityback=0.08,
   coltext=., % keep the text color of the page (tcolorbox defaults to black)
-  parbox=false, boxsep=0pt, left=18pt, right=18pt, top=18pt, bottom=18pt,
-  before={\par\vspace*{-30pt}\noindent}, % the first page has no header, so start higher
+  parbox=false, boxsep=0pt, left=3\spaceunit, right=3\spaceunit, top=3\spaceunit, bottom=3\spaceunit,
+  before={\par\noindent},
   after={\par}}}
 \newif\iftitlepending
 \renewcommand{\maketitle}{%
@@ -109,16 +124,18 @@
 }
 \AtEndDocument{\iftitlepending
   \ClassWarningNoLine{template}{Title not printed: add an abstract after \string\maketitle}\fi}
+% Gap of #1 units before the next paragraph, counting the \parskip it adds.
+\newcommand{\blockgap}[1]{\par\nointerlineskip\vskip\dimexpr#1\spaceunit-\parskip\relax}
 \newcommand{\titleblock}{%
   {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
-  \vskip11pt
+  \blockgap{2}%
   {\raggedright\@author\par}%
-  \nointerlineskip\vskip12pt % plus \parskip
+  \blockgap{3}%
 }
 
 % Last line of the box: paper URL on the left, logos on the right.
 \newcommand{\titleboxfooter}{%
-  \par\vskip14pt\noindent
+  \blockgap{3}\noindent
   \if\relax\the\paperurl\relax\else
     \href{\the\paperurl}{\color{themecolor}\fontsize{8}{10}\selectfont\itshape\the\paperurl}\fi
   \hfill
@@ -136,13 +153,16 @@
 \titleformat{name=\section,numberless}{\headingfont{14}{17}}{}{0em}{#1}
 \titleformat{\subsection}{\headingfont{12}{14.5}}{\thesubsection.}{0.5em}{#1}
 \titleformat{\subsubsection}{\headingfont{10}{12}\itshape}{\thesubsubsection.}{0.5em}{#1}
-\titlespacing*{\section}{0pc}{3ex plus4pt minus3pt}{5pt}
-\titlespacing*{\subsection}{0pc}{2.5ex plus3pt minus2pt}{2pt}
-\titlespacing*{\subsubsection}{0pc}{2ex plus2.5pt minus1.5pt}{2pt}
+% \parskip adds one more unit before and after each heading.
+\titlespacing*{\section}{0pt}{2\spaceunit}{0pt}
+\titlespacing*{\subsection}{0pt}{\spaceunit}{0pt}
+\titlespacing*{\subsubsection}{0pt}{\spaceunit}{0pt}
+\titlespacing*{\paragraph}{0pt}{\spaceunit}{2\spaceunit}
 
 %% Captions
 \captionsetup{
   font=small,
+  skip=\spaceunit,
   labelsep=colon,
   figurename=\textbf{Figure},
   tablename=\textbf{Table},
