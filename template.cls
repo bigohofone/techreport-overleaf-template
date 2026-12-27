@@ -54,7 +54,8 @@
 \definecolor{themecolor}{HTML}{303F9F} % Title, \emph and links (Material Indigo 700)
 % hyperref is loaded in paper.tex; fall back to plain text if it is removed.
 \PassOptionsToPackage{colorlinks=true, allcolors=themecolor}{hyperref}
-\AtBeginDocument{\providecommand{\href}[2]{#2}}
+\AtBeginDocument{\providecommand{\href}[2]{#2}\providecommand{\url}[1]{#1}%
+  \providecommand{\urlstyle}[1]{}\urlstyle{same}} % URLs in the text font
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{\spaceunit}
@@ -67,10 +68,13 @@
 \setlength{\textfloatsep}{3\spaceunit}
 \setlength{\intextsep}{2\spaceunit}
 
-\newcommand{\email}[1]{\href{mailto:#1}{\texttt{#1}}}
+\newcommand{\email}[1]{\href{mailto:#1}{#1}}
 \newtoks\correspondingauthor
-\newtoks\paperurl
 \newtoks\reportnumber
+% Links below the abstract, on one line: \links{\link{<name>}{<url>} ...}
+% Write # and % in a URL as \# and \%.
+\newtoks\links
+\newcommand{\link}[2]{\href{#2}{\textbf{#1}}\hspace{2\spaceunit}\ignorespaces}
 % Logos at the bottom right of the title box: \logos{\logo{<height>}{<file>} ...}
 \newtoks\logos
 \logos{\logo{10pt}{assets/logo}}
@@ -94,9 +98,7 @@
 
 \fancypagestyle{firststyle}{%
   \fancyhf{}%
-  \fancyfoot[L]{\footerfont\itshape\the\correspondingauthor}%
   \fancyfoot[R]{\footerfont\bfseries\the\reportnumber}%
-  \renewcommand{\footrulewidth}{1pt}%
 }
 \pagestyle{fancy}
 \fancyhf{}
@@ -130,15 +132,17 @@
   {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
   \blockgap{2}%
   {\raggedright\@author\par}%
+  \expandafter\ifx\expandafter\relax\the\correspondingauthor\relax\else
+    \vskip\dimexpr\affilsep-\parskip\relax % same gap as between authors and affiliations
+    {\raggedright\Affilfont\the\correspondingauthor\par}\fi
   \blockgap{3}%
 }
 
-% Last line of the box: paper URL on the left, logos on the right.
+% End of the box: links, then logos on the right.
 \newcommand{\titleboxfooter}{%
-  \blockgap{3}\noindent
-  \if\relax\the\paperurl\relax\else
-    \href{\the\paperurl}{\color{themecolor}\fontsize{8}{10}\selectfont\itshape\the\paperurl}\fi
-  \hfill
+  \expandafter\ifx\expandafter\relax\the\links\relax\else
+    \blockgap{3}{\raggedright\the\links\unskip\par}\fi
+  \blockgap{3}\noindent\hfill
   \the\logos\unskip\par
 }
 \renewenvironment{abstract}

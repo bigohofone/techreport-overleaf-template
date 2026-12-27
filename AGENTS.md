@@ -14,7 +14,7 @@ Content written here should compile there after copying `sections/`, `paper.bib`
 
 ## Writing content
 - Use only standard LaTeX and packages from the portable preamble.
-- Do not use class-only commands (`\correspondingauthor`, `\reportnumber`, `\paperurl`, `\logos`, `\email`)
+- Do not use class-only commands (`\correspondingauthor`, `\reportnumber`, `\links`, `\logos`, `\email`)
   outside the title block of `paper.tex`.
 - Cite with `\citet` / `\citep`; reference with `\cref` / `\Cref`.
 - Size figures and tables with `\linewidth`, not `\textwidth` (ICML is two-column).
