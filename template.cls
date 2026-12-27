@@ -17,11 +17,11 @@
 % copied to conference templates, which load their own fonts, layout and natbib.
 \RequirePackage[T1]{fontenc}                    % 8-bit font encoding (hyphenation, copy-paste)
 \RequirePackage[english]{babel}                 % English hyphenation rules
-% Source Serif 4 (text) and Source Sans 3 (title, headings, emphasis).
+% Source Serif 4 (text), Source Sans 3 (title, headings, emphasis) and Source Code Pro (code).
 % Older TeX Live releases ship earlier versions as sourceserifpro and sourcesanspro.
 \IfFileExists{sourceserif.sty}{\RequirePackage{sourceserif}}{\RequirePackage{sourceserifpro}}
 \IfFileExists{sourcesans.sty}{\RequirePackage[proportional]{sourcesans}}{\RequirePackage[proportional]{sourcesanspro}}
-\RequirePackage[scaled=1.1]{zlmtt}              % Typewriter font sized to match the text font
+\RequirePackage[scale=0.95]{sourcecodepro}      % Typewriter font sized to match the text font
 \RequirePackage[tracking=smallcaps,patch=none]{microtype} % Finer spacing and justification
 \RequirePackage[table]{xcolor}                  % Theme colors (same options as paper.tex to avoid a clash)
 \RequirePackage{graphicx}                       % Logo in the title box
