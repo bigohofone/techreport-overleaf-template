@@ -17,6 +17,17 @@ Title block commands:
 | `\links{\link{<name>}{<url>} ...}` | Title box, below the abstract |
 | `\logos{\logo{<height>}{<file>} ...}` | Title box, bottom right |
 
+## Typography and colors
+
+- Body text uses Source Serif 4; headings and authors use Source Sans 3; code and title-block URLs use Source Code Pro.
+- The title is 20pt; section headings are 14pt, 12pt and 10pt. Headings use a baseline spacing of 1.25 times their font size.
+- Body text, abstracts, captions, tables, footnotes and references use a baseline spacing of 1.5 times their font size. These are exact size ratios, rather than multipliers of LaTeX's default leading.
+- Authors, affiliations and title-block links are 9pt with 13.5pt baseline spacing. Authors and affiliations have an additional 6pt gap.
+- Table column headers use `\textsf{...}` for sans-serif text; data cells and their bold text stay serif. Wrap the contents of each header cell, including the third argument of `\multicolumn`, to keep the content portable to conference classes. Bold text elsewhere follows the sans-serif theme.
+- The title is dark grey, and the title box has a translucent grey background. Links use Material Blue 700 (`#1976D2`); emphasis retains Material Indigo 700 (`#303F9F`).
+- Title-block gaps are 12pt from title to authors, then 18pt from affiliations to abstract, abstract to links, and links to logos. Box padding is 18pt on every side.
+- Each `\link{<name>}{<url>}` prints a bold label followed by the full monospaced URL on its own line, below the abstract.
+
 ## Files
 | File | Role |
 |---|---|

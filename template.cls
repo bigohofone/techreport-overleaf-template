@@ -43,18 +43,35 @@
 \RequirePackage{authblk}                        % Authors and affiliations
 \RequirePackage[authoryear, round]{natbib}      % Author-year citations (\citet, \citep)
 
+% Leading is relative to the font size, including small text and table struts.
+% Use one ratio here so explicit \fontsize calls cannot override the body rule.
+\newcommand{\leadingratio}{1.5}
+\AddToHook{cmd/set@fontsize/after}{%
+  \edef\f@baselineskip{\fpeval{\leadingratio * \f@size}pt}%
+  \def\f@linespread{1}\let\baselinestretch\f@linespread}
+\normalsize
+
 % \emph is bold upright sans-serif in the theme color; nested \emph returns to normal text.
 % \emforce marks the change even if only the color differs (e.g., inside bold).
 % References keep serif italic.
 \DeclareEmphSequence{\sffamily\bfseries\upshape\color{themecolor}\emforce,\rmfamily\mdseries\normalcolor}
 \AddToHook{env/thebibliography/begin}{\DeclareEmphSequence{\itshape,\upshape}}
-% Bold serif text (\textbf, \bfseries, \paragraph, authors) becomes sans-serif; \texttt is unaffected.
-\AddToHook{bfseries}{\ifx\f@family\rmdef@ult\sffamily\bfseries\fi}
+% Keep serif bold inside table cells; elsewhere bold serif becomes sans-serif.
+\newif\ifseriftablebold
+\AddToHook{env/tabular/begin}{\seriftableboldtrue}
+\AddToHook{env/tabular*/begin}{\seriftableboldtrue}
+\AddToHook{env/tabularx/begin}{\seriftableboldtrue}
+\AddToHook{env/tabulary/begin}{\seriftableboldtrue}
+\AddToHook{env/longtable/begin}{\seriftableboldtrue}
+\AddToHook{bfseries}{\ifseriftablebold\else
+  \ifx\f@family\rmdef@ult\sffamily\bfseries\fi\fi}
 
-\definecolor{themecolor}{HTML}{303F9F} % Title, \emph and links (Material Indigo 700)
+\definecolor{themecolor}{HTML}{303F9F} % Emphasis (Material Indigo 700)
+\definecolor{linkblue}{HTML}{1976D2} % Links (Material Blue 700)
 % hyperref is loaded in paper.tex; fall back to plain text if it is removed.
-\PassOptionsToPackage{colorlinks=true, allcolors=themecolor}{hyperref}
+\PassOptionsToPackage{colorlinks=true, allcolors=linkblue}{hyperref}
 \AtBeginDocument{\providecommand{\href}[2]{#2}\providecommand{\url}[1]{#1}%
+  \providecommand{\nolinkurl}[1]{\texttt{#1}}%
   \providecommand{\urlstyle}[1]{}\urlstyle{same}} % URLs in the text font
 
 \setlength{\parindent}{0pt}
@@ -74,8 +91,9 @@
 \newtoks\links % \links{\link{<name>}{<url>} ...}; write # and % in a URL as \# and \%
 \newtoks\logos % \logos{\logo{<height>}{<file>} ...}
 \newcommand{\ifnotempty}[2]{\expandafter\ifx\expandafter\relax\the#1\relax\else#2\fi}
-% Each link and logo adds the gap to the next one; \unskip removes the last gap.
-\newcommand{\link}[2]{\href{#2}{\textbf{#1\icon{arrow_outward}}}\hspace{2\spaceunit}\ignorespaces}
+% Title links are separate lines, with one space after the label.
+\newcommand{\link}[2]{\par\noindent\textsf{\textbf{#1:}}\space
+  \href{#2}{{\ttfamily\nolinkurl{#2}}}\par\ignorespaces}
 % Centered on the text line; multiply blending hides white logo backgrounds.
 \newcommand{\logo}[2]{%
   \tikz[baseline={([yshift=-3pt]logo.center)}, blend mode=multiply]
@@ -94,8 +112,8 @@
 %% Authors
 \setcounter{Maxaffil}{0}
 \setlength{\affilsep}{\spaceunit}
-\renewcommand\Authfont{\normalfont\bfseries\fontsize{10}{13}\selectfont}
-\renewcommand\Affilfont{\normalfont\fontsize{8}{11}\selectfont}
+\renewcommand\Authfont{\normalfont\bfseries\fontsize{9}{13.5}\selectfont}
+\renewcommand\Affilfont{\normalfont\fontsize{9}{13.5}\selectfont}
 \renewcommand\AB@affilsepx{, \protect\Affilfont}
 \renewcommand\Authands{ and }
 % Keep each name on one line.
@@ -105,7 +123,7 @@
 %% Page number (from page 2) and footnotes
 \pagestyle{fancy}
 \fancyhf{}
-\fancyfoot[R]{\normalfont\fontsize{8}{10}\selectfont\thepage}
+\fancyfoot[R]{\normalfont\fontsize{8}{12}\selectfont\thepage}
 \renewcommand{\headrulewidth}{0pt}
 % Two units above the footnote rule, one below.
 \setlength{\skip\footins}{3\spaceunit}
@@ -119,7 +137,7 @@
 % environment draws the box, so a paper needs both.
 \tcbset{titlebox/.style={
   enhanced, frame hidden, boxrule=0pt, sharp corners,
-  colback=themecolor!80!gray, opacityback=0.08, % translucent: works on white and black pages
+  colback=gray, opacityback=0.08, % translucent grey background
   coltext=., % keep the text color of the page (tcolorbox defaults to black)
   parbox=false, boxsep=0pt, left=3\spaceunit, right=3\spaceunit, top=3\spaceunit, bottom=3\spaceunit,
   before={\par\noindent}, after={\par}}}
@@ -140,20 +158,22 @@
 \newcommand{\blockgap}[1]{\par\nointerlineskip\vskip\dimexpr#1\spaceunit-\parskip\relax}
 \renewenvironment{abstract}
   {\begin{tcolorbox}[titlebox]%
-    {\raggedright\color{themecolor}\sffamily\bfseries\fontsize{20}{24}\selectfont\@title\par}%
+    {\def\leadingratio{1.25}\raggedright\color{black!85}\sffamily\bfseries\fontsize{20}{25}\selectfont\@title\par}%
     \blockgap{2}{\raggedright\@author\par}\blockgap{3}%
     \global\titlependingfalse
-    \linespread{1.1}\selectfont\ignorespaces}
-  {\ifnotempty\links{\blockgap{3}{\raggedright\the\links\unskip\par}}%
+    \selectfont\ignorespaces}
+  {\ifnotempty\links{\blockgap{3}{\raggedright\fontsize{9}{13.5}\selectfont\the\links\unskip\par}}%
     \ifnotempty\logos{\blockgap{3}\noindent\hfill\the\logos\unskip\par}%
     \end{tcolorbox}}
 
 %% Sections
-\newcommand{\headingfont}[2]{\sffamily\bfseries\fontsize{#1}{#2}\selectfont}
-\titleformat{\section}{\headingfont{14}{17}}{\thesection.}{0.5em}{#1}
-\titleformat{name=\section,numberless}{\headingfont{14}{17}}{}{0em}{#1}
-\titleformat{\subsection}{\headingfont{12}{14.5}}{\thesubsection.}{0.5em}{#1}
-\titleformat{\subsubsection}{\headingfont{10}{12}}{\thesubsubsection.}{0.5em}{#1}
+\newcommand{\headingfont}[2]{\def\leadingratio{1.25}\sffamily\bfseries\fontsize{#1}{#2}\selectfont}
+\titleformat{\section}{\headingfont{14}{17.5}}{\thesection.}{0.5em}{#1}
+\titleformat{name=\section,numberless}{\headingfont{14}{17.5}}{}{0em}{#1}
+\titleformat{\subsection}{\headingfont{12}{15}}{\thesubsection.}{0.5em}{#1}
+\titleformat{\subsubsection}{\headingfont{10}{12.5}}{\thesubsubsection.}{0.5em}{#1}
+\titleformat{\paragraph}[runin]{\headingfont{10}{12.5}}{\theparagraph}{1em}{#1}
+\titleformat{\subparagraph}[runin]{\headingfont{10}{12.5}}{\thesubparagraph}{1em}{#1}
 % \parskip adds one more unit before and after each heading.
 \titlespacing*{\section}{0pt}{2\spaceunit}{0pt}
 \titlespacing*{\subsection}{0pt}{\spaceunit}{0pt}
